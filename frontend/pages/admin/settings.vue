@@ -1,0 +1,6 @@
+<script setup lang="ts">
+definePageMeta({layout:'admin',middleware:'admin-auth'});const auth=useAdminAuth()
+const {data,refresh}=await useFetch<{data:Record<string,unknown>}>('/api/v1/admin/settings',{headers:computed(()=>auth.csrfHeaders.value)})
+const save=async(key:string,original:unknown,input:string)=>{let value:unknown=input;if(typeof original==='boolean')value=input==='true';else if(typeof original==='number')value=Number(input);else if(original&&typeof original==='object'){try{value=JSON.parse(input)}catch{return}}await $fetch(`/api/v1/admin/settings/${key}`,{method:'PUT',headers:auth.csrfHeaders.value,body:{value}});await refresh()}
+</script>
+<template><section><p class="type-eyebrow text-brand-blue">Configuration</p><h1 class="mt-2 text-3xl font-semibold">Site settings</h1><p class="mt-3 max-w-2xl text-muted">Partnership branding remains disabled until an approved badge and HTTPS destination are present.</p><div class="mt-8 grid gap-4"><div v-for="(value,key) in data?.data" :key="key" class="grid gap-3 border border-line p-4 md:grid-cols-[16rem_1fr_auto]"><code>{{key}}</code><input :value="typeof value==='string'?value:JSON.stringify(value)" class="min-h-10 border border-line px-3" @change="save(String(key),value,($event.target as HTMLInputElement).value)"><span class="text-xs text-muted">Saved on change</span></div></div></section></template>

@@ -1,0 +1,2 @@
+<script setup lang="ts">withDefaults(defineProps<{src:string;alt:string;width:number;height:number;eager?:boolean;sizes?:string}>(),{eager:false,sizes:'100vw'})</script>
+<template><img :src="src" :alt="alt" :width="width" :height="height" :loading="eager?'eager':'lazy'" :fetchpriority="eager?'high':'auto'" decoding="async" :sizes="sizes" class="h-auto max-w-full"><!-- Media variants will be supplied by the API/media service. --></template>

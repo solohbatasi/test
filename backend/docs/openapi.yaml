@@ -1,0 +1,331 @@
+openapi: 3.1.0
+info:
+  title: Kadi Labs API
+  version: 0.1.0
+  description: API foundation for the Kadi Labs corporate and administration platform.
+servers:
+  - url: https://api.example.invalid/api/v1
+    description: Replace with the configured production API base URL.
+tags:
+  - name: System
+paths:
+  /auth/login:
+    post:
+      tags: [Authentication]
+      summary: Create an administration session
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string, format: email }
+                password: { type: string, format: password, minLength: 12 }
+      responses:
+        "200": { description: Session created; sets an HttpOnly session cookie and returns a CSRF token. }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+  /auth/me:
+    get:
+      tags: [Authentication]
+      summary: Return the current administrator
+      responses:
+        "200": { description: Authenticated user, roles, permissions, and session expiry. }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+  /auth/logout:
+    post:
+      tags: [Authentication]
+      summary: Revoke the current session
+      parameters: [{ $ref: "#/components/parameters/CSRFToken" }]
+      responses:
+        "204": { description: Session revoked. }
+        "403": { $ref: "#/components/responses/Forbidden" }
+  /auth/logout-all:
+    post:
+      tags: [Authentication]
+      summary: Revoke all sessions for the current user
+      parameters: [{ $ref: "#/components/parameters/CSRFToken" }]
+      responses:
+        "204": { description: Sessions revoked. }
+  /auth/forgot-password:
+    post:
+      tags: [Authentication]
+      summary: Request password reset instructions
+      responses:
+        "202": { description: Generic response regardless of account existence. }
+  /auth/reset-password:
+    post:
+      tags: [Authentication]
+      summary: Consume a one-time reset token
+      responses:
+        "204": { description: Password changed and sessions revoked. }
+        "422": { description: Invalid or expired token. }
+  /auth/change-password:
+    post:
+      tags: [Authentication]
+      summary: Change the current administrator password
+      parameters: [{ $ref: "#/components/parameters/CSRFToken" }]
+      responses:
+        "204": { description: Password changed; other sessions revoked. }
+  /admin/users:
+    get:
+      tags: [Administration]
+      summary: List administration users
+      responses:
+        "200": { description: Paginated user list. }
+        "403": { $ref: "#/components/responses/Forbidden" }
+    post:
+      tags: [Administration]
+      summary: Create an administration user
+      responses:
+        "201": { description: User created. }
+  /admin/users/{id}/status:
+    patch:
+      tags: [Administration]
+      summary: Change user status
+      parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }, { $ref: "#/components/parameters/CSRFToken" }]
+      responses:
+        "204": { description: Status changed. }
+        "409": { description: Final active Super Administrator protection. }
+  /admin/users/{id}:
+    patch:
+      tags: [Administration]
+      summary: Update an administration user's name and email
+      parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }, { $ref: "#/components/parameters/CSRFToken" }]
+      responses:
+        "204": { description: User updated. }
+  /admin/users/{id}/roles:
+    post:
+      tags: [Administration]
+      summary: Assign a role
+      parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }, { $ref: "#/components/parameters/CSRFToken" }]
+      responses:
+        "204": { description: Role assigned. }
+  /admin/users/{id}/roles/{role}:
+    delete:
+      tags: [Administration]
+      summary: Remove a role
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: role, in: path, required: true, schema: { type: string } }
+        - { $ref: "#/components/parameters/CSRFToken" }
+      responses:
+        "204": { description: Role removed. }
+        "409": { description: Final active Super Administrator protection. }
+  /admin/users/{id}/revoke-sessions:
+    post:
+      tags: [Administration]
+      summary: Revoke a user's active sessions
+      parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }, { $ref: "#/components/parameters/CSRFToken" }]
+      responses:
+        "204": { description: Sessions revoked. }
+  /health:
+    get:
+      operationId: getHealth
+      tags: [System]
+      summary: Check process liveness
+      responses:
+        "200":
+          description: Process is live.
+          headers:
+            X-Request-ID:
+              $ref: "#/components/headers/RequestID"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthResponse"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+  /readiness:
+    get:
+      operationId: getReadiness
+      tags: [System]
+      summary: Check whether required dependencies are ready
+      responses:
+        "200":
+          description: API and database are ready.
+          headers:
+            X-Request-ID:
+              $ref: "#/components/headers/RequestID"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReadinessResponse"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "503":
+          description: A required dependency is unavailable. Dependency details are not exposed.
+          headers:
+            X-Request-ID:
+              $ref: "#/components/headers/RequestID"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+              examples:
+                unavailable:
+                  value:
+                    error:
+                      code: service_unavailable
+                      message: The service is temporarily unavailable.
+                    request_id: 14ea0f055dc66fbd8c8e19f0676f9311
+  /public/products:
+    get: { tags: [Content], summary: List published products, responses: { "200": { description: Paginated published products. } } }
+  /public/products/{slug}:
+    get: { tags: [Content], summary: Get a published product, parameters: [{ name: slug, in: path, required: true, schema: { type: string } }], responses: { "200": { description: Product with features, relations, and SEO metadata. }, "404": { description: Product not found. } } }
+  /public/services:
+    get: { tags: [Content], summary: List published services, responses: { "200": { description: Paginated published services. } } }
+  /public/services/{slug}:
+    get: { tags: [Content], summary: Get a published service, parameters: [{ name: slug, in: path, required: true, schema: { type: string } }], responses: { "200": { description: Service detail. } } }
+  /public/industries:
+    get: { tags: [Content], summary: List published industries, responses: { "200": { description: Paginated published industries. } } }
+  /public/industries/{slug}:
+    get: { tags: [Content], summary: Get a published industry, parameters: [{ name: slug, in: path, required: true, schema: { type: string } }], responses: { "200": { description: Industry detail. } } }
+  /public/case-studies:
+    get: { tags: [Content], summary: List published case studies, responses: { "200": { description: Paginated published case studies. } } }
+  /public/case-studies/{slug}:
+    get: { tags: [Content], summary: Get a published case study, parameters: [{ name: slug, in: path, required: true, schema: { type: string } }], responses: { "200": { description: Case study with related records and SEO. } } }
+  /admin/products:
+    get: { tags: [Content administration], summary: Search and filter products, responses: { "200": { description: Paginated products. } } }
+    post: { tags: [Content administration], summary: Create a product draft, responses: { "201": { description: Product created. }, "409": { description: Slug conflict. } } }
+  /admin/products/{id}:
+    patch: { tags: [Content administration], summary: Update product and relations transactionally, parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }], responses: { "200": { description: Product updated. } } }
+    delete: { tags: [Content administration], summary: Delete a draft product, parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }], responses: { "204": { description: Product deleted. } } }
+  /admin/{domain}/{id}/state:
+    post: { tags: [Content administration], summary: Publish, schedule, or archive content, parameters: [{ name: domain, in: path, required: true, schema: { enum: [products, services, industries, case-studies] } }, { name: id, in: path, required: true, schema: { type: string, format: uuid } }], responses: { "200": { description: State changed. } } }
+  /admin/{domain}/{id}/seo:
+    put: { tags: [Content administration], summary: Upsert SEO metadata, parameters: [{ name: domain, in: path, required: true, schema: { type: string } }, { name: id, in: path, required: true, schema: { type: string, format: uuid } }], responses: { "204": { description: SEO metadata saved. } } }
+  /admin/media:
+    get: { tags: [Media], summary: List media metadata, responses: { "200": { description: Paginated media assets. } } }
+    post: { tags: [Media], summary: Register validated media metadata, responses: { "201": { description: Media metadata created. } } }
+  /admin/technologies:
+    get: { tags: [Content administration], summary: List technologies, responses: { "200": { description: Technology list. } } }
+    post: { tags: [Content administration], summary: Create a technology, responses: { "201": { description: Technology created. } } }
+  /public/inquiries:
+    post:
+      tags: [Inquiries]
+      summary: Submit a project inquiry
+      description: Persists the inquiry before attempting asynchronous notifications. Duplicate submissions receive a generic accepted response.
+      responses: { "201": { description: Inquiry accepted. }, "202": { description: Duplicate safely acknowledged. }, "422": { description: Validation failed. }, "429": { $ref: "#/components/responses/RateLimited" } }
+  /public/careers:
+    get: { tags: [Careers], summary: List currently published open vacancies, responses: { "200": { description: Open vacancies. } } }
+  /public/careers/{slug}:
+    get: { tags: [Careers], summary: Get an open vacancy, parameters: [{ name: slug, in: path, required: true, schema: { type: string } }], responses: { "200": { description: Vacancy detail. }, "404": { description: Vacancy unavailable. } } }
+  /public/careers/{id}/applications:
+    post:
+      tags: [Careers]
+      summary: Submit an application and private CV
+      parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
+      requestBody: { required: true, content: { multipart/form-data: { schema: { type: object, required: [full_name,email,cover_message,consent,cv], properties: { full_name: {type: string}, email: {type: string,format: email}, cover_message: {type: string}, consent: {type: boolean}, cv: {type: string,format: binary} } } } } }
+      responses: { "201": { description: Application accepted. }, "413": { description: Upload too large. }, "422": { description: Invalid application or CV. } }
+  /public/media/{id}:
+    get: { tags: [Media], summary: Stream a public media asset, parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }], responses: { "200": { description: Public media bytes. }, "404": { description: Asset is private or unavailable. } } }
+  /admin/inquiries:
+    get: { tags: [Inquiries], summary: Search and filter inquiries, responses: { "200": { description: Authorized inquiry list. }, "403": { $ref: "#/components/responses/Forbidden" } } }
+  /admin/inquiries/export:
+    get: { tags: [Inquiries], summary: Export authorized inquiry records as CSV, responses: { "200": { description: CSV export. } } }
+  /admin/applications:
+    get: { tags: [Careers], summary: List job applications, responses: { "200": { description: Authorized application list. } } }
+  /admin/applications/{id}/cv:
+    get: { tags: [Careers], summary: Download a private CV and record access, parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }], responses: { "200": { description: Private document stream. }, "403": { $ref: "#/components/responses/Forbidden" } } }
+  /admin/settings:
+    get: { tags: [Settings], summary: Return typed site settings with secrets redacted, responses: { "200": { description: Settings. } } }
+  /admin/settings/{key}:
+    put: { tags: [Settings], summary: Update an allowed setting, parameters: [{ name: key, in: path, required: true, schema: { type: string } }], responses: { "204": { description: Updated and audited. }, "422": { description: Invalid setting or partnership prerequisites absent. } } }
+components:
+  parameters:
+    CSRFToken:
+      name: X-CSRF-Token
+      in: header
+      required: true
+      schema: { type: string }
+  headers:
+    RequestID:
+      description: Request correlation identifier.
+      schema:
+        type: string
+        minLength: 8
+        maxLength: 128
+  responses:
+    Unauthorized:
+      description: Authentication is required or the session is invalid.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ErrorResponse" }
+    Forbidden:
+      description: Permission or CSRF validation failed.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ErrorResponse" }
+    RateLimited:
+      description: Request limit exceeded.
+      headers:
+        X-Request-ID:
+          $ref: "#/components/headers/RequestID"
+        Retry-After:
+          schema:
+            type: string
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+  schemas:
+    HealthResponse:
+      type: object
+      required: [data, request_id]
+      properties:
+        data:
+          type: object
+          required: [status]
+          properties:
+            status:
+              type: string
+              const: ok
+        request_id:
+          type: string
+    ReadinessResponse:
+      type: object
+      required: [data, request_id]
+      properties:
+        data:
+          type: object
+          required: [status]
+          properties:
+            status:
+              type: string
+              const: ready
+        request_id:
+          type: string
+    ErrorResponse:
+      type: object
+      required: [error, request_id]
+      properties:
+        error:
+          $ref: "#/components/schemas/ErrorDetail"
+        request_id:
+          type: string
+    ErrorDetail:
+      type: object
+      required: [code, message]
+      properties:
+        code:
+          type: string
+          enum:
+            - validation_error
+            - unauthorized
+            - forbidden
+            - not_found
+            - conflict
+            - rate_limited
+            - internal_error
+            - service_unavailable
+        message:
+          type: string
+        fields:
+          type: object
+          additionalProperties:
+            type: array
+            items:
+              type: string

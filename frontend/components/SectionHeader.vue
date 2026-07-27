@@ -1,0 +1,2 @@
+<script setup lang="ts">withDefaults(defineProps<{eyebrow?:string;title:string;description?:string;align?:'left'|'center'}>(),{align:'left'})</script>
+<template><header :class="align==='center'?'mx-auto max-w-3xl text-center':'max-w-3xl'"><p v-if="eyebrow" class="type-eyebrow text-brand-blue">{{eyebrow}}</p><h2 class="type-h2 mt-4 text-deep-navy">{{title}}</h2><p v-if="description" class="type-body-lg mt-6 text-muted">{{description}}</p></header></template>

@@ -1,0 +1,2 @@
+<script setup lang="ts">definePageMeta({layout:'admin',middleware:'admin-auth'});useHead({title:'Administration'});const {user}=useAdminAuth()</script>
+<template><div><p class="text-sm text-slate-500">Administration</p><h1 class="mt-2 text-3xl font-semibold">Welcome, {{user?.full_name}}</h1><p class="mt-4 max-w-xl text-slate-600">Manage Kadi Labs content and platform operations according to your assigned permissions.</p></div></template>

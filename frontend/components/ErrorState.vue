@@ -1,0 +1,2 @@
+<script setup lang="ts">import { CircleAlert } from '@lucide/vue';defineProps<{title?:string;description?:string}>()</script>
+<template><div role="alert" class="border-l-4 border-danger bg-red-50 p-5"><div class="flex gap-3"><CircleAlert class="mt-0.5 shrink-0 text-danger" :size="20" aria-hidden="true"/><div><h3 class="font-semibold text-danger">{{title||'Something went wrong'}}</h3><p class="type-small mt-1 text-red-900">{{description||'Please try again shortly.'}}</p><div class="mt-4"><slot/></div></div></div></div></template>

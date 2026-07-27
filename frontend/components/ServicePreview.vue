@@ -1,0 +1,2 @@
+<script setup lang="ts">defineProps<{number:string;title:string;description:string;to:string}>()</script>
+<template><article class="grid gap-3 border-t border-line py-7 md:grid-cols-[5rem_1fr_1.25fr_auto] md:items-start md:gap-7"><span class="type-small text-muted">{{number}}</span><h3 class="text-lg font-semibold text-deep-navy">{{title}}</h3><p class="type-body text-muted">{{description}}</p><TextLink :to="to"><span class="sr-only">Explore </span>Details</TextLink></article></template>

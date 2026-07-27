@@ -1,0 +1,22 @@
+# Production security checklist
+
+- [ ] Production environment and Gin release mode enabled.
+- [ ] Independent session and CSRF secrets loaded from a secrets manager.
+- [ ] `__Host-` secure, HttpOnly, SameSite session cookie verified.
+- [ ] Exact CORS origin allowlist configured.
+- [ ] TLS enforced with HSTS and trusted proxy settings reviewed.
+- [ ] PostgreSQL application role cannot create roles/databases and is not a superuser.
+- [ ] Database and object storage are not publicly reachable.
+- [ ] SMTP credentials and contact recipients verified.
+- [ ] S3/private-object policy or private local volume reviewed.
+- [ ] Malware scanner adapter configured; fail-closed policy approved.
+- [ ] Upload byte limits and Nginx body limits aligned.
+- [ ] Inquiry/application rate limiting tested at proxy and API.
+- [ ] CSRF rejection tested for authenticated mutations.
+- [ ] No tokens, passwords, CV contents, or full form bodies appear in logs.
+- [ ] Audit events and alert thresholds reviewed.
+- [ ] Microsoft partnership verification remains false until formally approved.
+- [ ] Analytics consent and privacy documentation approved.
+- [ ] Encrypted off-host backups and restore drill completed.
+- [ ] Dependency, container and secret scans pass.
+- [ ] Debug endpoints, source maps and default credentials are disabled.

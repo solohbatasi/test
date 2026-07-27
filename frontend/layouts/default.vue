@@ -1,0 +1,1 @@
+<template><div><a href="#main-content" class="fixed left-4 top-3 z-[100] -translate-y-20 bg-deep-navy px-4 py-3 font-semibold text-white transition-transform focus:translate-y-0">Skip to content</a><AppHeader/><main id="main-content" tabindex="-1"><slot/></main><AppFooter/></div></template>

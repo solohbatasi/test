@@ -1,0 +1,2 @@
+<script setup lang="ts">import { ArrowUpRight } from '@lucide/vue';defineProps<{label:string;to:string}>()</script>
+<template><NuxtLink :to="to" class="group flex min-h-24 items-center justify-between border-t border-line py-5 text-lg font-semibold text-deep-navy transition-colors hover:text-brand-blue"><span>{{label}}</span><ArrowUpRight :size="20" class="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true"/></NuxtLink></template>

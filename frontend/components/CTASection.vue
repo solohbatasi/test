@@ -1,0 +1,2 @@
+<script setup lang="ts">defineProps<{title:string;description:string}>()</script>
+<template><section class="bg-deep-navy py-20 text-white md:py-28"><AppContainer><div class="grid gap-10 lg:grid-cols-[1fr_auto] lg:items-end"><div class="max-w-3xl"><h2 class="type-h2">{{title}}</h2><p class="type-body-lg mt-6 text-blue-100">{{description}}</p></div><div class="flex flex-wrap gap-3"><slot/></div></div></AppContainer></section></template>

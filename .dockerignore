@@ -1,0 +1,7 @@
+.git
+**/node_modules
+**/.nuxt
+**/.output
+**/.build
+**/.env
+**/storage

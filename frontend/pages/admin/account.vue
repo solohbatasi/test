@@ -1,0 +1,2 @@
+<script setup lang="ts">definePageMeta({layout:'admin',middleware:'admin-auth'});useHead({title:'Account'});const {user}=useAdminAuth()</script>
+<template><section><h1 class="text-3xl font-semibold">Account</h1><dl class="mt-8 grid gap-5"><div><dt class="text-sm text-slate-500">Name</dt><dd>{{user?.full_name}}</dd></div><div><dt class="text-sm text-slate-500">Email</dt><dd>{{user?.email}}</dd></div><div><dt class="text-sm text-slate-500">Roles</dt><dd>{{user?.roles.join(', ')}}</dd></div></dl></section></template>

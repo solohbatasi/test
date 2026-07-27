@@ -1,0 +1,2 @@
+<script setup lang="ts">import { ChevronRight } from '@lucide/vue';defineProps<{items:{label:string;to?:string}[]}>()</script>
+<template><nav aria-label="Breadcrumb"><ol class="flex flex-wrap items-center gap-2 text-sm text-muted"><li v-for="(item,index) in items" :key="item.label" class="flex items-center gap-2"><ChevronRight v-if="index" :size="14" aria-hidden="true"/><NuxtLink v-if="item.to" :to="item.to" class="hover:text-brand-blue">{{item.label}}</NuxtLink><span v-else aria-current="page">{{item.label}}</span></li></ol></nav></template>

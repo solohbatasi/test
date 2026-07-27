@@ -1,0 +1,7 @@
+<script setup lang="ts">
+definePageMeta({layout:'admin',middleware:'admin-auth'});const route=useRoute(),auth=useAdminAuth()
+const {data}=await useFetch<{data:Record<string,string>}>(`/api/v1/admin/inquiries/${route.params.id}`,{headers:computed(()=>auth.csrfHeaders.value)})
+const item=computed(()=>data.value?.data),notes=ref(item.value?.internal_notes||''),saved=ref(false)
+const save=async()=>{await $fetch(`/api/v1/admin/inquiries/${route.params.id}`,{method:'PATCH',headers:auth.csrfHeaders.value,body:{internal_notes:notes.value}});saved.value=true}
+</script>
+<template><article v-if="item"><NuxtLink to="/admin/inquiries" class="text-sm text-brand-blue">← Inquiries</NuxtLink><h1 class="mt-5 text-3xl font-semibold">{{item.full_name}}</h1><dl class="mt-8 grid gap-5 border border-line p-6 md:grid-cols-2"><div><dt class="text-xs uppercase text-muted">Email</dt><dd>{{item.work_email}}</dd></div><div><dt class="text-xs uppercase text-muted">Organization</dt><dd>{{item.organization||'—'}}</dd></div><div class="md:col-span-2"><dt class="text-xs uppercase text-muted">Project summary</dt><dd class="mt-2 whitespace-pre-line">{{item.project_summary}}</dd></div></dl><form class="mt-8 grid gap-3" @submit.prevent="save"><label class="font-semibold">Internal notes<textarea v-model="notes" rows="8" class="mt-2 w-full border border-line p-3"></textarea></label><p v-if="saved" role="status" class="text-success">Notes saved.</p><AppButton>Save notes</AppButton></form></article></template>

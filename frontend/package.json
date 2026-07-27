@@ -1,0 +1,34 @@
+{
+  "name": "kadi-labs-frontend",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "nuxt dev",
+    "build": "nuxt build",
+    "typecheck": "nuxt typecheck",
+    "test": "nuxt prepare && vitest run",
+    "lint": "eslint ."
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "^5.2.8",
+    "@lucide/vue": "^1.27.0",
+    "nuxt": "3.21.9",
+    "vue": "^3.5.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@tailwindcss/vite": "^4.3.3",
+    "@types/node": "^26.1.1",
+    "eslint": "^10.8.0",
+    "eslint-plugin-vue": "^10.0.0",
+    "globals": "^16.0.0",
+    "tailwindcss": "^4.3.3",
+    "typescript": "^5.7.0",
+    "typescript-eslint": "^8.0.0",
+    "vitest": "^3.2.0",
+    "vue-tsc": "^3.3.8"
+  },
+  "overrides": {
+    "brace-expansion": "5.0.8"
+  }
+}

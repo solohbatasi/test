@@ -1,0 +1,2 @@
+<script setup lang="ts">defineProps<{sector:string;title:string;description:string;to?:string}>()</script>
+<template><article class="flex min-h-72 flex-col border border-line bg-white p-7 md:p-9"><p class="type-eyebrow text-brand-blue">{{sector}}</p><h3 class="type-h3 mt-6 text-deep-navy">{{title}}</h3><p class="type-body mt-4 text-muted">{{description}}</p><TextLink v-if="to" :to="to" class="mt-auto pt-8">Explore experience</TextLink></article></template>
